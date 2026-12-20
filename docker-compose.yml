@@ -1,0 +1,11 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: degree-path-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - degree-path-data:/data/db
+volumes:
+  degree-path-data:
