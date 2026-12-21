@@ -85,9 +85,76 @@ function suggestNextSemester(courses, creditLimit = 18) {
   return { courses: suggestion, totalCredits: credits, creditLimit };
 }
 
+/**
+ * Planned courses that cannot be taken yet, each with the prerequisites
+ * still missing. Lets the dashboard explain *why* a course is locked
+ * instead of silently leaving it out of the eligible list.
+ */
+function getBlockedCourses(courses) {
+  const byId = new Map(courses.map((course) => [idOf(course), course]));
+  const completed = new Set(
+    courses.filter((c) => c.status === 'completed').map(idOf)
+  );
+  return courses
+    .filter((course) => course.status === 'planned')
+    .map((course) => ({
+      course,
+      missingPrerequisites: (course.prerequisites || [])
+        .map((pre) => byId.get(idOf(pre)))
+        .filter((pre) => pre && !completed.has(idOf(pre))),
+    }))
+    .filter((entry) => entry.missingPrerequisites.length > 0)
+    .sort(
+      (a, b) =>
+        a.course.semester - b.course.semester ||
+        a.course.code.localeCompare(b.course.code)
+    );
+}
+
+/**
+ * The longest chain of not-yet-completed courses linked by prerequisites.
+ * Its length is the minimum number of semesters still needed for that
+ * chain, because each course in it must wait for the previous one.
+ * Returns an empty path when everything is completed or the graph has
+ * a cycle (topological sort fails).
+ */
+function getCriticalPath(courses) {
+  const remaining = courses.filter((c) => c.status !== 'completed');
+  const remainingIds = new Set(remaining.map(idOf));
+  const ordered = topologicalSort(remaining);
+  if (ordered.length === 0) {
+    return { courses: [], length: 0, totalCredits: 0, minimumSemesters: 0 };
+  }
+
+  // Longest path ending at each course, built in topological order so
+  // every prerequisite is resolved before the course that needs it.
+  const bestEndingAt = new Map();
+  let best = [];
+  for (const course of ordered) {
+    let chain = [course];
+    for (const pre of course.prerequisites || []) {
+      const preId = idOf(pre);
+      if (!remainingIds.has(preId)) continue;
+      const candidate = [...(bestEndingAt.get(preId) || []), course];
+      if (candidate.length > chain.length) chain = candidate;
+    }
+    bestEndingAt.set(idOf(course), chain);
+    if (chain.length > best.length) best = chain;
+  }
+
+  return {
+    courses: best,
+    length: best.length,
+    totalCredits: best.reduce((sum, c) => sum + (c.credits || 0), 0),
+    minimumSemesters: best.length,
+  };
+}
+
 module.exports = {
   wouldCreateCycle,
   topologicalSort,
   getEligibleCourses,
   suggestNextSemester,
+  getBlockedCourses,
+  getCriticalPath,
 };

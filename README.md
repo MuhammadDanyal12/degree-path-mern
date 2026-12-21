@@ -29,6 +29,8 @@ Built with the **MERN stack**: MongoDB, Express, React, and Node.js.
 - Interactive prerequisite graph built with React Flow
 - Eligibility check: a course is eligible when all prerequisites are completed
 - Suggested next semester using **topological sorting**, capped by a credit limit
+- **Critical path**: the longest remaining prerequisite chain, showing the minimum semesters still needed
+- **Blocked courses** list naming exactly which prerequisites are still missing
 - Semester plans with credit-hour totals and overload warnings
 - Dashboard with completed credits, remaining credits, progress, and CGPA
 - Demo seed data for a sample BS Computer Science curriculum
@@ -77,7 +79,7 @@ degree-path-mern/
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/degree-path-mern.git
+git clone https://github.com/MuhammadDanyal12/degree-path-mern.git
 cd degree-path-mern
 npm install
 npm run install:all
@@ -149,6 +151,8 @@ Courses are nodes and prerequisites are directed edges (`prerequisite → course
 - **Cycle detection** uses depth-first search to prevent impossible prerequisite loops.
 - **Topological sort** orders courses so every prerequisite appears before the course that needs it.
 - **Eligibility** checks whether every prerequisite of a planned course is marked completed.
+- **Critical path** finds the longest chain of unfinished courses (dynamic programming over the topological order); its length is the minimum number of semesters that chain still needs.
+- **Blocked courses** reports each locked planned course together with its missing prerequisites.
 
 Run the algorithm tests:
 

@@ -66,6 +66,48 @@ export default function Dashboard() {
           <Link to="/graph" className="btn mt-4">View prerequisite graph</Link>
         </div>
       </section>
+
+      <section className="grid gap-4 lg:grid-cols-2">
+        <div className="card">
+          <h2 className="mb-1 text-lg font-semibold">Critical path</h2>
+          {data.criticalPath.courses.length === 0
+            ? <p className="text-slate-500">Every course is completed — no chain left.</p>
+            : <>
+                <p className="mb-3 text-sm text-slate-500">
+                  Longest remaining prerequisite chain: at least{' '}
+                  {data.criticalPath.minimumSemesters}{' '}
+                  {data.criticalPath.minimumSemesters === 1 ? 'semester' : 'semesters'}{' '}
+                  ({data.criticalPath.totalCredits} credits), because each course
+                  must wait for the one before it.
+                </p>
+                <ol
+                  aria-label="Critical path courses in order"
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  {data.criticalPath.courses.map((c, index) => (
+                    <li key={c._id} className="flex items-center gap-2">
+                      {index > 0 && <span aria-hidden="true" className="text-slate-400">→</span>}
+                      <span className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white">
+                        {c.code}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </>}
+        </div>
+        <div className="card">
+          <h2 className="mb-3 text-lg font-semibold">Blocked courses</h2>
+          {data.blockedCourses.length === 0
+            ? <p className="text-slate-500">Nothing is blocked — every planned course is unlocked.</p>
+            : <ul className="space-y-2">{data.blockedCourses.map(({ course, missingPrerequisites }) => (
+                <li key={course._id} className="rounded-lg bg-amber-50 px-3 py-2">
+                  <strong>{course.code}</strong> · {course.title}
+                  <span className="block text-sm text-slate-600">
+                    Waiting on: {missingPrerequisites.map((c) => c.code).join(', ')}
+                  </span>
+                </li>))}</ul>}
+        </div>
+      </section>
     </main>
   );
 }

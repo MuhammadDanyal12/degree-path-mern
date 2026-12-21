@@ -1,7 +1,12 @@
 const express = require('express');
 const Course = require('../models/Course');
 const { protect } = require('../middleware/auth');
-const { getEligibleCourses, suggestNextSemester } = require('../utils/graph');
+const {
+  getEligibleCourses,
+  suggestNextSemester,
+  getBlockedCourses,
+  getCriticalPath,
+} = require('../utils/graph');
 
 const router = express.Router();
 router.use(protect);
@@ -31,6 +36,8 @@ router.get('/', async (req, res, next) => {
       ),
       cgpa: cgpa === null ? null : Number(cgpa.toFixed(2)),
       eligibleCourses: getEligibleCourses(courses),
+      blockedCourses: getBlockedCourses(courses),
+      criticalPath: getCriticalPath(courses),
       suggestedNextSemester: suggestNextSemester(courses, creditLimit),
     });
   } catch (error) {
